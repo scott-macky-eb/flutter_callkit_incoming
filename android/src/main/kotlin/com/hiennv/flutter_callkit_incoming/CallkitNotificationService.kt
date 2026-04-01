@@ -56,27 +56,30 @@ class CallkitNotificationService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action === CallkitConstants.ACTION_CALL_START) {
-            intent.getBundleExtra(CallkitConstants.EXTRA_CALLKIT_INCOMING_DATA)
-                ?.let {
-                    if(it.getBoolean(CallkitConstants.EXTRA_CALLKIT_CALLING_SHOW, true)) {
-                        getCallkitNotificationManager()?.createNotificationChanel(it)
-                        showOngoingCallNotification(it)
-                    }else {
-                        stopSelf()
+
+        when (intent?.action) {
+            CallkitConstants.ACTION_CALL_START -> {
+                intent.getBundleExtra(CallkitConstants.EXTRA_CALLKIT_INCOMING_DATA)
+                    ?.let {
+                        if (it.getBoolean(CallkitConstants.EXTRA_CALLKIT_CALLING_SHOW, true)) {
+                            getCallkitNotificationManager()?.createNotificationChanel(it)
+                            showOngoingCallNotification(it)
+                        } else {
+                            stopSelf()
+                        }
                     }
-                }
-        }
-        if (intent?.action === CallkitConstants.ACTION_CALL_ACCEPT) {
-            intent.getBundleExtra(CallkitConstants.EXTRA_CALLKIT_INCOMING_DATA)
-                ?.let {
-                    getCallkitNotificationManager()?.clearIncomingNotification(it, true)
-                    if (it.getBoolean(CallkitConstants.EXTRA_CALLKIT_CALLING_SHOW, true)) {
-                        showOngoingCallNotification(it)
-                    }else {
-                        stopSelf()
+            }
+            CallkitConstants.ACTION_CALL_ACCEPT -> {
+                intent.getBundleExtra(CallkitConstants.EXTRA_CALLKIT_INCOMING_DATA)
+                    ?.let {
+                        getCallkitNotificationManager()?.clearIncomingNotification(it, true)
+                        if (it.getBoolean(CallkitConstants.EXTRA_CALLKIT_CALLING_SHOW, true)) {
+                            showOngoingCallNotification(it)
+                        } else {
+                            stopSelf()
+                        }
                     }
-                }
+            }
         }
         return START_STICKY
     }
@@ -124,4 +127,3 @@ class CallkitNotificationService : Service() {
 
 
 }
-
